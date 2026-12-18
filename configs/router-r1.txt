@@ -1,0 +1,77 @@
+! =====================================================================
+! R1 - router (Cisco 2911 in Packet Tracer)
+! Router-on-a-stick inter-VLAN routing + DHCP for every VLAN.
+! Paste into: R1 > CLI tab. Lab only: no passwords are set on purpose.
+!
+! Gi0/0 is ONE physical link (trunk to SW1 Gi0/1) split into
+! sub-interfaces, one per VLAN. Each sub-interface is the default
+! gateway of its VLAN.
+! =====================================================================
+enable
+configure terminal
+!
+hostname R1
+no ip domain-lookup
+ip domain-name lab.local
+!
+! --- Physical interface: no IP address, just turn it on ---
+interface GigabitEthernet0/0
+ description TRUNK to SW1 Gi0/1 (router-on-a-stick)
+ no ip address
+ no shutdown
+!
+! --- Sub-interfaces: encapsulation dot1Q <vlan-id> tags/untags frames ---
+interface GigabitEthernet0/0.10
+ description Gateway VLAN 10 SERVERS
+ encapsulation dot1Q 10
+ ip address 10.10.10.1 255.255.255.0
+interface GigabitEthernet0/0.20
+ description Gateway VLAN 20 STORAGE
+ encapsulation dot1Q 20
+ ip address 10.10.20.1 255.255.255.192
+interface GigabitEthernet0/0.30
+ description Gateway VLAN 30 MANAGEMENT
+ encapsulation dot1Q 30
+ ip address 10.10.30.1 255.255.255.224
+! Native VLAN 99: untagged frames, no IP address on purpose.
+interface GigabitEthernet0/0.99
+ description Native VLAN 99 (no IP)
+ encapsulation dot1Q 99 native
+!
+! --- Unused router ports ---
+interface GigabitEthernet0/1
+ description UNUSED
+ shutdown
+interface GigabitEthernet0/2
+ description UNUSED
+ shutdown
+!
+! --- DHCP: reserve the static addresses FIRST, then define the pools ---
+ip dhcp excluded-address 10.10.10.1 10.10.10.20
+ip dhcp excluded-address 10.10.20.1 10.10.20.10
+ip dhcp excluded-address 10.10.30.1 10.10.30.10
+!
+ip dhcp pool SERVERS
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1
+ dns-server 10.10.10.10
+ domain-name lab.local
+ip dhcp pool STORAGE
+ network 10.10.20.0 255.255.255.192
+ default-router 10.10.20.1
+ dns-server 10.10.10.10
+ domain-name lab.local
+ip dhcp pool MGMT
+ network 10.10.30.0 255.255.255.224
+ default-router 10.10.30.1
+ dns-server 10.10.10.10
+ domain-name lab.local
+exit
+!
+line console 0
+ logging synchronous
+exit
+end
+!
+! Save to startup config
+copy running-config startup-config

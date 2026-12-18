@@ -1,0 +1,6 @@
+# Runtime
+PyYAML>=6.0
+
+# Development / CI
+pytest>=7.0
+flake8>=6.0

@@ -1,0 +1,89 @@
+! =====================================================================
+! SW1 - access switch 1 (Cisco Catalyst 2960-24TT in Packet Tracer)
+! Paste into: SW1 > CLI tab. Lab only: no passwords are set on purpose.
+!
+! Ports:
+!   Fa0/1   dns-srv      VLAN 10     Fa0/2   web-srv   VLAN 10
+!   Fa0/10  mgmt-pc1     VLAN 30
+!   Gi0/1   trunk -> R1 Gi0/0 (router-on-a-stick)
+!   Gi0/2   trunk -> SW2 Gi0/1
+!   everything else: unused, VLAN 99, shut down
+! =====================================================================
+enable
+configure terminal
+!
+hostname SW1
+no ip domain-lookup
+!
+! --- VLANs ---
+vlan 10
+ name SERVERS
+vlan 20
+ name STORAGE
+vlan 30
+ name MANAGEMENT
+vlan 99
+ name NATIVE-UNUSED
+exit
+!
+! --- Access ports ---
+interface FastEthernet0/1
+ description dns-srv (VLAN 10)
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+interface FastEthernet0/2
+ description web-srv (VLAN 10)
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+interface FastEthernet0/10
+ description mgmt-pc1 (VLAN 30)
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+ no shutdown
+!
+! --- Unused ports: parked in VLAN 99 and shut down ---
+interface range FastEthernet0/3 - 9
+ description UNUSED
+ switchport mode access
+ switchport access vlan 99
+ shutdown
+interface range FastEthernet0/11 - 24
+ description UNUSED
+ switchport mode access
+ switchport access vlan 99
+ shutdown
+!
+! --- 802.1Q trunks (native VLAN 99, only the VLANs we use) ---
+interface GigabitEthernet0/1
+ description TRUNK to R1 Gi0/0
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,99
+ no shutdown
+interface GigabitEthernet0/2
+ description TRUNK to SW2 Gi0/1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,99
+ no shutdown
+!
+! --- Management address (VLAN 30) ---
+interface Vlan30
+ description Management SVI
+ ip address 10.10.30.2 255.255.255.224
+ no shutdown
+exit
+ip default-gateway 10.10.30.1
+!
+line console 0
+ logging synchronous
+exit
+end
+!
+! Save to startup config
+copy running-config startup-config

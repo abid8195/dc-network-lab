@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r tool/requirements.txt
+
+      # Style and simple-bug check (settings in .flake8).
+      - name: flake8
+        run: flake8 tool
+
+      # Unit tests: all network calls are mocked, so no real packets are sent.
+      - name: pytest
+        run: pytest tool/tests -q

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Reports produced by netcheck.py (examples are shown in the README)
+report.json
+report.md
+demo-report/
+reports/
+
+# Packet Tracer backups / autosaves (keep lab/dc-network-lab.pkt itself)
+*.pka~
+*.pkt.bak
+*~
+
+# Editor / OS junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets (none are used, but never commit them)
+.env
+*.pem
+*.key

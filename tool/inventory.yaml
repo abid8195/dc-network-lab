@@ -1,0 +1,27 @@
+# inventory.yaml - the hosts in the dc-network-lab Packet Tracer topology.
+# Run this from a machine that can reach the lab network (for example a real
+# host bridged to the lab, or after you export the topology to a real/virtual
+# network). Each entry needs:
+#   name:  a label shown in the report
+#   ip:    an IPv4 address
+#   ports: TCP ports that should be OPEN on that host (optional)
+hosts:
+  - name: r1-gateway-servers
+    ip: 10.10.10.1
+  - name: r1-gateway-storage
+    ip: 10.10.20.1
+  - name: r1-gateway-mgmt
+    ip: 10.10.30.1
+  - name: dns-srv
+    ip: 10.10.10.10
+    ports: [53]
+  - name: web-srv
+    ip: 10.10.10.11
+    ports: [80, 443]
+  - name: storage-srv
+    ip: 10.10.20.10
+    ports: [80]
+  - name: sw1
+    ip: 10.10.30.2
+  - name: sw2
+    ip: 10.10.30.3

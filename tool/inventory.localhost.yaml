@@ -1,0 +1,21 @@
+# inventory.localhost.yaml - a demo that needs NO Packet Tracer.
+# It checks your own machine, so you can see the tool work straight away.
+#
+# For a realistic mix of results, start a tiny web server first (new terminal):
+#     python3 -m http.server 8000 --bind 127.0.0.1
+# Then run:
+#     python netcheck.py --inventory inventory.localhost.yaml --output demo-report
+#
+# Expected: localhost-web is UP; localhost-closed is DEGRADED (port 9 is closed);
+# 192.0.2.1 (a reserved TEST-NET address) is normally DOWN. Some networks answer
+# for it anyway, in which case it shows DEGRADED - that is the network, not a bug.
+hosts:
+  - name: localhost-web
+    ip: 127.0.0.1
+    ports: [8000]
+  - name: localhost-closed
+    ip: 127.0.0.1
+    ports: [8000, 9]
+  - name: unreachable-example
+    ip: 192.0.2.1
+    ports: [80]
